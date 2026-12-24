@@ -6,14 +6,27 @@
     const clamp = value => Math.max(0, Math.min(100, value));
     let lastState = '', pending = null, playerBar = null, barObserver = null;
 
+    let trackKey, lastArtist;
     function publish() {
         const video = document.querySelector('video');
         const slider = sliders().find(control => Number.isFinite(Number(control.value)));
+        const titleNode = document.querySelector('.title.ytmusic-player-bar');
+        const title = titleNode?.textContent.trim();
+        const id = new URLSearchParams(location.search).get('v');
+        const key = JSON.stringify([id, title]);
+        if (key !== trackKey) {
+            trackKey = key;
+            lastArtist = '';
+        }
+        // Responsive layouts can replace the artist link with text or remove it.
+        const artist = document.querySelector('.byline.ytmusic-player-bar a')?.textContent.trim()
+            || document.querySelector('.byline.ytmusic-player-bar')?.textContent.split('•')[0].trim();
+        if (title && artist) lastArtist = artist;
         const state = {
-            title: document.querySelector('.title.ytmusic-player-bar')?.textContent.trim() || 'Not Playing',
-            artist: document.querySelector('.byline.ytmusic-player-bar a')?.textContent.trim() || 'Unknown Artist',
+            title: title || 'Not Playing',
+            artist: lastArtist || 'Unknown Artist',
             isPlaying: !!video && !video.paused && !video.ended,
-            hasTrack: !!video && !!document.querySelector('.title.ytmusic-player-bar'),
+            hasTrack: !!video && !!titleNode,
             volume: slider ? clamp(Number(slider.value)) / 100 : (video ? Math.sqrt(video.volume) : 1)
         };
         const serialized = JSON.stringify(state);

@@ -88,7 +88,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         window.isOpaque = false; window.backgroundColor = .clear; window.hasShadow = false; window.level = .floating
         window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         
-        window.contentView = NSHostingView(rootView: ContentView(bridge: bridge, state: viewState, smallWidth: smallWidth, smallHeight: smallHeight))
+        window.contentView = NSHostingView(rootView: ContentView(bridge: bridge, state: viewState, smallWidth: smallWidth, smallHeight: smallHeight, playerSize: CGSize(width: largeWidth, height: largeHeight)))
         bridge.onShortcut = { [weak self] action in self?.perform(action) }
         snapToCorner()
         window.makeKeyAndOrderFront(nil)

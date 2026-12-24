@@ -12,6 +12,7 @@ struct ContentView: View {
     @ObservedObject var state: PlayerWindowState
     var smallWidth: CGFloat
     var smallHeight: CGFloat
+    let playerSize: CGSize
     
     // Tracks if the app currently has window focus
     @State private var isAppFocused: Bool = true
@@ -20,6 +21,11 @@ struct ContentView: View {
         ZStack {
             // Keep the same WebKit view mounted across mode changes.
             WebViewWrapper(webView: bridge.webView)
+                // Keep Music's desktop byline available even when the window is tiny.
+                .frame(width: state.isExpanded ? nil : playerSize.width,
+                       height: state.isExpanded ? nil : playerSize.height)
+                .frame(width: state.isExpanded ? nil : smallWidth,
+                       height: state.isExpanded ? nil : smallHeight)
                 .opacity(state.isExpanded ? 1 : 0)
                 .allowsHitTesting(state.isExpanded)
                 .accessibilityHidden(!state.isExpanded)

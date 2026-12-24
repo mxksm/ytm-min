@@ -23,7 +23,7 @@ function fixture({volume = 50, metadata = true, sliderCount = 2, hostname = 'mus
         '#play-pause-button': button(() => { toggles++; video.paused = !video.paused; })
     };
     const context = {
-        location: {hostname}, Event: class { constructor(type, init) { this.type = type; Object.assign(this, init); } },
+        URLSearchParams, location: {hostname}, Event: class { constructor(type, init) { this.type = type; Object.assign(this, init); } },
         MutationObserver: class {
             constructor(callback) { this.callback = callback; observers.push(this); }
             observe(target, options) { this.target = target; this.options = options; }
@@ -130,4 +130,21 @@ test('window actions are dispatched once and repeated toggles are ignored', () =
 test('scripts stay inactive on sign-in and unrelated origins', () => {
     const f = fixture({hostname:'accounts.google.com'});
     assert.equal(f.context.window.ytmMini, undefined);
+});
+
+test('collapse preserves artist across delayed layout and volume changes, but not a new track', () => {
+    const f = fixture();
+    delete f.nodes['.byline.ytmusic-player-bar a'];
+    f.observers[0].callback();
+    f.flush();
+    f.perform('volumeDown');
+    assert.equal(f.state().artist, 'Artist');
+    f.context.location.search = '?v=another';
+    f.observers[0].callback();
+    f.flush();
+    assert.equal(f.state().artist, 'Unknown Artist');
+    f.nodes['.byline.ytmusic-player-bar'] = {textContent: 'New Artist • Album • 2026'};
+    f.observers[0].callback();
+    f.flush();
+    assert.equal(f.state().artist, 'New Artist');
 });

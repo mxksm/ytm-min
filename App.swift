@@ -10,15 +10,27 @@ struct CustomMiniPlayerApp: App {
 class CustomWindow: NSWindow {
     var dragAnywhere = true
 
+    private var grabOffset: NSPoint?
+
     override func sendEvent(_ event: NSEvent) {
-        // The compact player has no clickable controls. Start a native drag
-        // before the hosting view or hidden web view can consume the click.
-        if dragAnywhere && event.type == .leftMouseDown {
-            makeKeyAndOrderFront(nil)
-            performDrag(with: event)
+        guard dragAnywhere else {
+            grabOffset = nil
+            super.sendEvent(event)
             return
         }
-        super.sendEvent(event)
+        switch event.type {
+        case .leftMouseDown:
+            makeKeyAndOrderFront(nil)
+            grabOffset = event.locationInWindow
+        case .leftMouseDragged:
+            guard let offset = grabOffset else { return }
+            let cursor = convertPoint(toScreen: event.locationInWindow)
+            setFrameOrigin(NSPoint(x: cursor.x - offset.x, y: cursor.y - offset.y))
+        case .leftMouseUp:
+            grabOffset = nil
+        default:
+            super.sendEvent(event)
+        }
     }
 
     override var canBecomeKey: Bool { return true }
@@ -60,7 +72,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                               styleMask: [.borderless], backing: .buffered, defer: false)
         
         // hasShadow = false removes the black rim/bezel effect
-        window.isOpaque = false; window.backgroundColor = .clear; window.hasShadow = false; window.level = .floating
+        window.isOpaque = false; window.backgroundColor = .clear; window.hasShadow = false; window.level = .statusBar
         window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         
         window.contentView = NSHostingView(rootView: ContentView(bridge: bridge, state: viewState, smallWidth: smallWidth, smallHeight: smallHeight))
@@ -138,6 +150,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         if !isExpanded { lastSmallPlayerPosition = window.frame }
         viewState.isExpanded.toggle()
         window.dragAnywhere = !isExpanded
+        window.level = isExpanded ? .floating : .statusBar
         window.makeFirstResponder(isExpanded ? bridge.webView : window)
         
         if isExpanded {
@@ -169,7 +182,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         newX = max(screenFrame.minX + paddingX, min(newX, screenFrame.maxX - targetWidth - paddingX))
         newY = max(screenFrame.minY + paddingY, min(newY, screenFrame.maxY - targetHeight - paddingY))
         
-        window.setFrame(clamped(NSRect(x: newX, y: newY, width: targetWidth, height: targetHeight)), display: true, animate: true)
+        window.setFrame(clamped(NSRect(x: newX, y: newY, width: targetWidth, height: targetHeight)), display: true)
     }
     
     private func snapToCorner() {
@@ -184,7 +197,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 width: width,
                 height: height
             )
-            window.setFrame(frame, display: true, animate: true)
+            window.setFrame(frame, display: true)
             return
         }
 
@@ -193,7 +206,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let targetHeight = isExpanded ? largeHeight : smallHeight
         
         // Applied paddingX and paddingY
-        window.setFrame(clamped(NSRect(x: screenFrame.maxX - targetWidth - paddingX, y: screenFrame.minY + paddingY, width: targetWidth, height: targetHeight)), display: true, animate: true)
+        window.setFrame(clamped(NSRect(x: screenFrame.maxX - targetWidth - paddingX, y: screenFrame.minY + paddingY, width: targetWidth, height: targetHeight)), display: true)
     }
     private func clamped(_ frame: NSRect) -> NSRect {
         let screen = NSScreen.screens.first { $0.frame.intersects(frame) } ?? window.screen ?? NSScreen.main

@@ -26,7 +26,8 @@ struct ContentView: View {
             if !state.isExpanded {
                 ZStack(alignment: .bottomLeading) {
                     Rectangle()
-                        .fill(Color(red: 26/255, green: 27/255, blue: 38/255).opacity(state.isTransparent ? 0.0 : 1.0))
+                        // Keep empty space mouse-active even in transparent mode.
+                        .fill(Color(red: 26/255, green: 27/255, blue: 38/255).opacity(state.isTransparent ? 0.01 : 1.0))
                     
                     VStack(alignment: .leading, spacing: 2) {
                         Text(bridge.trackTitle)

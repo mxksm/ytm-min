@@ -4,6 +4,8 @@ A minimal YouTube Music player for macOS, inspired by Mixlet. Sign in through th
 
 ## Controls
 
+Drag anywhere on the mini player to move it. Press `s` to snap it back on the current display.
+
 | Keys | Action |
 | --- | --- |
 | F7 / F8 / F9 | Previous track / play or pause / next track |

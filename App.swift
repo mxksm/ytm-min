@@ -8,6 +8,19 @@ struct CustomMiniPlayerApp: App {
 }
 
 class CustomWindow: NSWindow {
+    var dragAnywhere = true
+
+    override func sendEvent(_ event: NSEvent) {
+        // The compact player has no clickable controls. Start a native drag
+        // before the hosting view or hidden web view can consume the click.
+        if dragAnywhere && event.type == .leftMouseDown {
+            makeKeyAndOrderFront(nil)
+            performDrag(with: event)
+            return
+        }
+        super.sendEvent(event)
+    }
+
     override var canBecomeKey: Bool { return true }
     override var canBecomeMain: Bool { return true }
 
@@ -51,7 +64,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         
         window.contentView = NSHostingView(rootView: ContentView(bridge: bridge, state: viewState, smallWidth: smallWidth, smallHeight: smallHeight))
-        window.isMovableByWindowBackground = true
         bridge.onShortcut = { [weak self] action in self?.perform(action) }
         snapToCorner()
         window.makeKeyAndOrderFront(nil)
@@ -125,7 +137,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private func togglePlayerSize() {
         if !isExpanded { lastSmallPlayerPosition = window.frame }
         viewState.isExpanded.toggle()
-        window.isMovableByWindowBackground = !isExpanded
+        window.dragAnywhere = !isExpanded
         window.makeFirstResponder(isExpanded ? bridge.webView : window)
         
         if isExpanded {

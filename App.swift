@@ -8,7 +8,16 @@ struct CustomMiniPlayerApp: App {
 }
 
 class CustomWindow: NSWindow {
-    var dragAnywhere = true
+    var dragAnywhere = true {
+        didSet { updateWindowLevel() }
+    }
+
+    func updateWindowLevel() {
+        // The top-left shoulder overlaps the Apple menu. The player must
+        // receive the initial mouse-down before it can track a drag.
+        level = dragAnywhere && screen?.auxiliaryTopLeftArea != nil
+            ? NSWindow.Level(rawValue: NSWindow.Level.mainMenu.rawValue + 1) : .floating
+    }
 
     private var grabOffset: NSPoint?
 
@@ -192,11 +201,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private func snapToCorner() {
         guard let screen = window.screen ?? NSScreen.main else { return }
 
-        // Keep the entire drag surface outside the system menu hit region.
-        if !isExpanded, screen.auxiliaryTopLeftArea != nil {
-            let bounds = screen.visibleFrame
-            window.setFrame(NSRect(x: bounds.minX + 6, y: bounds.maxY - smallHeight - 4,
-                                   width: smallWidth, height: smallHeight), display: true)
+        defer { window.updateWindowLevel() }
+        if !isExpanded, let area = screen.auxiliaryTopLeftArea, area.width > 12 {
+            let height = min(smallHeight, area.height)
+            window.setFrame(NSRect(x: area.minX + 6, y: area.maxY - height,
+                                   width: min(smallWidth, area.width - 12), height: height), display: true)
             return
         }
 
@@ -210,7 +219,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private func clamped(_ frame: NSRect) -> NSRect {
         let screen = NSScreen.screens.first { $0.frame.intersects(frame) } ?? window.screen ?? NSScreen.main
         guard let screen else { return frame }
-        let bounds = screen.visibleFrame
+        let bounds = isExpanded ? screen.visibleFrame : screen.frame
         let width = min(frame.width, bounds.width)
         let height = min(frame.height, bounds.height)
         return NSRect(x: min(max(frame.minX, bounds.minX), bounds.maxX - width),

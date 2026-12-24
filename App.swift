@@ -33,6 +33,10 @@ class CustomWindow: NSWindow {
         }
     }
 
+    override func accessibilityTitle() -> String? {
+        dragAnywhere ? "Mini player at x \(Int(frame.minX)), y \(Int(frame.minY))" : "YouTube Music"
+    }
+
     override var canBecomeKey: Bool { return true }
     override var canBecomeMain: Bool { return true }
 
@@ -72,7 +76,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                               styleMask: [.borderless], backing: .buffered, defer: false)
         
         // hasShadow = false removes the black rim/bezel effect
-        window.isOpaque = false; window.backgroundColor = .clear; window.hasShadow = false; window.level = .statusBar
+        window.isOpaque = false; window.backgroundColor = .clear; window.hasShadow = false; window.level = .floating
         window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         
         window.contentView = NSHostingView(rootView: ContentView(bridge: bridge, state: viewState, smallWidth: smallWidth, smallHeight: smallHeight))
@@ -150,7 +154,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         if !isExpanded { lastSmallPlayerPosition = window.frame }
         viewState.isExpanded.toggle()
         window.dragAnywhere = !isExpanded
-        window.level = isExpanded ? .floating : .statusBar
+
         window.makeFirstResponder(isExpanded ? bridge.webView : window)
         
         if isExpanded {
@@ -188,16 +192,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private func snapToCorner() {
         guard let screen = window.screen ?? NSScreen.main else { return }
 
-        if !isExpanded, let shoulder = screen.auxiliaryTopLeftArea {
-            let height = min(smallHeight, shoulder.height)
-            let width = min(smallWidth, max(0, shoulder.width - 12))
-            let frame = NSRect(
-                x: shoulder.minX + 6,
-                y: shoulder.maxY - height,
-                width: width,
-                height: height
-            )
-            window.setFrame(frame, display: true)
+        // Keep the entire drag surface outside the system menu hit region.
+        if !isExpanded, screen.auxiliaryTopLeftArea != nil {
+            let bounds = screen.visibleFrame
+            window.setFrame(NSRect(x: bounds.minX + 6, y: bounds.maxY - smallHeight - 4,
+                                   width: smallWidth, height: smallHeight), display: true)
             return
         }
 
@@ -211,8 +210,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private func clamped(_ frame: NSRect) -> NSRect {
         let screen = NSScreen.screens.first { $0.frame.intersects(frame) } ?? window.screen ?? NSScreen.main
         guard let screen else { return frame }
-        // A saved mini player may live in the menu-bar shoulder beside the notch.
-        let bounds = !isExpanded && frame.maxY > screen.visibleFrame.maxY ? screen.frame : screen.visibleFrame
+        let bounds = screen.visibleFrame
         let width = min(frame.width, bounds.width)
         let height = min(frame.height, bounds.height)
         return NSRect(x: min(max(frame.minX, bounds.minX), bounds.maxX - width),

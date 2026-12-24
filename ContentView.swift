@@ -27,7 +27,7 @@ struct ContentView: View {
                 ZStack(alignment: .bottomLeading) {
                     Rectangle()
                         // Keep empty space mouse-active even in transparent mode.
-                        .fill(Color(red: 26/255, green: 27/255, blue: 38/255).opacity(state.isTransparent ? 0.01 : 1.0))
+                        .fill(Color(red: 26/255, green: 27/255, blue: 38/255).opacity(state.isTransparent ? 0.06 : 1.0))
                     
                     VStack(alignment: .leading, spacing: 2) {
                         Text(bridge.trackTitle)
@@ -40,10 +40,18 @@ struct ContentView: View {
                             .foregroundColor(.gray)
                             .lineLimit(1)
                     }
-                    .padding(.horizontal, 10)
+                    .padding(.leading, 10)
+                        .padding(.trailing, 20)
                         .padding(.bottom, 4)
                         .frame(width: smallWidth, height: smallHeight, alignment: .bottomLeading)
                     
+                    Image(systemName: "circle.grid.3x3.fill")
+                        .font(.system(size: 10))
+                        .foregroundStyle(.gray)
+                        .padding(.trailing, 5)
+                        .frame(width: smallWidth, height: smallHeight, alignment: .trailing)
+                        .accessibilityLabel("Drag to move. Press S to reset position.")
+
                     // The Volume Bar - stays as your accent color
                     Rectangle()
                         .fill(Color(red: 187/255, green: 154/255, blue: 247/255))

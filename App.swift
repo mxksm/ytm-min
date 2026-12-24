@@ -8,16 +8,7 @@ struct CustomMiniPlayerApp: App {
 }
 
 class CustomWindow: NSWindow {
-    var dragAnywhere = true {
-        didSet { updateWindowLevel() }
-    }
-
-    func updateWindowLevel() {
-        // The top-left shoulder overlaps the Apple menu. The player must
-        // receive the initial mouse-down before it can track a drag.
-        level = dragAnywhere && screen?.auxiliaryTopLeftArea != nil
-            ? NSWindow.Level(rawValue: NSWindow.Level.mainMenu.rawValue + 1) : .floating
-    }
+    var dragAnywhere = true
 
     private var grabOffset: NSPoint?
 
@@ -201,7 +192,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private func snapToCorner() {
         guard let screen = window.screen ?? NSScreen.main else { return }
 
-        defer { window.updateWindowLevel() }
         if !isExpanded, let area = screen.auxiliaryTopLeftArea, area.width > 12 {
             let height = min(smallHeight, area.height)
             window.setFrame(NSRect(x: area.minX + 6, y: area.maxY - height,

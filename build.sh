@@ -49,7 +49,20 @@ rm -rf "$APP_DIR"
 mv "$BUNDLE" "$APP_DIR"
 echo "Built $PWD/$APP_DIR"
 if [ "${1:-}" != --build-only ]; then
-    pkill -x "$APP_NAME" || true
-    ditto "$APP_DIR" "/Applications/$APP_DIR"
-    open "/Applications/$APP_DIR"
+    # Wait for termination before replacing the executable. Launch Services
+    # may otherwise try to reopen the exiting process and return -600.
+    pkill -U "$UID" -x "$APP_NAME" || case $? in 1) ;; *) exit 1 ;; esac
+    for ((attempt = 0; attempt < 100; attempt++)); do
+        if ! pgrep -U "$UID" -x "$APP_NAME" >/dev/null; then
+            break
+        fi
+        sleep 0.1
+    done
+    if ((attempt == 100)); then
+        echo "The running player did not exit. Quit it and retry." >&2
+        exit 1
+    fi
+    installed="/Applications/$APP_DIR"
+    ditto "$APP_DIR" "$installed"
+    open -n "$installed"
 fi

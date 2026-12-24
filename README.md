@@ -32,14 +32,9 @@ Requires macOS and Xcode Command Line Tools (`xcode-select --install`).
 
 ```bash
 ./build.sh
-open ytm-min.app
 ```
 
-Builds an optimized, ad-hoc-signed app for the current Mac's architecture. The previous local build remains intact if compilation fails. To also replace the installed app and launch it:
-
-```bash
-./build.sh --install
-```
+By default, the script builds the app, quits the running player, installs it in `/Applications`, and relaunches it. To build a local copy without interrupting playback, run `./build.sh --build-only`.
 
 ## Checks
 

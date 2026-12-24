@@ -40,18 +40,10 @@ struct ContentView: View {
                             .foregroundColor(.gray)
                             .lineLimit(1)
                     }
-                    .padding(.leading, 10)
-                        .padding(.trailing, 20)
+                    .padding(.horizontal, 10)
                         .padding(.bottom, 4)
                         .frame(width: smallWidth, height: smallHeight, alignment: .bottomLeading)
                     
-                    Image(systemName: "circle.grid.3x3.fill")
-                        .font(.system(size: 10))
-                        .foregroundStyle(.gray)
-                        .padding(.trailing, 5)
-                        .frame(width: smallWidth, height: smallHeight, alignment: .trailing)
-                        .accessibilityLabel("Drag to move. Press S to reset position.")
-
                     // The Volume Bar - stays as your accent color
                     Rectangle()
                         .fill(Color(red: 187/255, green: 154/255, blue: 247/255))

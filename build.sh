@@ -2,8 +2,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 case "${1:-}" in
-    ""|--install) ;;
-    *) echo "Usage: $0 [--install]" >&2; exit 2 ;;
+    ""|--install|--build-only) ;;
+    *) echo "Usage: $0 [--install|--build-only]" >&2; exit 2 ;;
 esac
 
 APP_NAME="ytm-min"
@@ -48,7 +48,7 @@ codesign --force --sign - "$BUNDLE"
 rm -rf "$APP_DIR"
 mv "$BUNDLE" "$APP_DIR"
 echo "Built $PWD/$APP_DIR"
-if [ "${1:-}" = --install ]; then
+if [ "${1:-}" != --build-only ]; then
     pkill -x "$APP_NAME" || true
     ditto "$APP_DIR" "/Applications/$APP_DIR"
     open "/Applications/$APP_DIR"
